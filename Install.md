@@ -43,11 +43,28 @@ Installation
 1. Install third-party software dependencies required for execution nodes. <br> Note: This step also downloads and builds the docker containers which are bulky and takes a lot of time. Due to network issues, this step might fail. You can run this step as many times as required till it succeeds.     
   `bash dependencies.sh enodes`
 
+1. Adjust firewall settings on the AutolabJS server machine.    
+   Create a UFW firewall rule such that the TCP connections from the server hosting the execution nodes are acceptable on the listening port of the load balancer component (specified by **lb_port** variable in `single_machine` file)
+
+   OR, for verification purposes, you can disable firewall on main server of AutolabJS.    
+   `sudo ufw disable`
+
+   You are strongly encouraged to re-enable the firewall with appropriate firewall rules. Otherwise, the security of the AutolabJS system will be significantly compromised.
+
 1. Install execution nodes:    
    `sudo ansible-playbook playbook.yml --ask-become-pass`    
    The password to be provided is that of sudo user of the machine.    
    Ansible installs the execution node components of AutolabJS. If the previous step executes successfully, the **installation is complete**.
 
+1. Add the new execution nodes to the load balancer config file.    
+    The config file to change is `/opt/autolabjs/deploy/configs/load_balancer/nodes_data_conf.json`. You can read the [JSON docs](https://github.com/AutolabJS/AutolabJS/wiki/v0.5.0-JSON-files-documentation#load_balancernodes_data_confjson) page for further details on the config file of the load balancer. This config file exists on the main AutolabJS server.
+
+1. Restart the load balancer component.    
+   On the main AutolabJS server, execute the following command.    
+   `sudo docker restart loadbalancer`
+   With restart, the load balancer uses the new configuration file.
+
+1. You can follow the above steps to deploy additional execution nodes on as many servers as you want.
 
 ## Further Steps ##
 1. In case of installation failure due to incorrect configuration, please uninstall and then try to reinstall.    
